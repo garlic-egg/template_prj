@@ -1,0 +1,21 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+
+        {
+            "name": "GD32 Debug (OpenOCD)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "cwd": "${workspaceRoot}",
+            "executable": "${workspaceRoot}/build/template.elf",
+            "servertype": "openocd",
+            "serverpath": "${env:OPENOCD_PATH}/bin/openocd.exe",
+            "armToolchainPath": "${env:ARM_GCC_PATH}/bin",
+            "configFiles": ["openocd.cfg"],
+            "device": "GD32F307VCT6",
+            "svdFile": "${workspaceRoot}/svd/GD32F30x_CL.svd",
+            "runToEntryPoint": "main",
+            "showDevDebugOutput": "raw"
+        }
+    ]
+}

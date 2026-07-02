@@ -1,0 +1,80 @@
+# ============================================================
+# GD32 ARM Embedded Project .gitignore
+# ============================================================
+
+# --- Build outputs ---
+build/
+*.o
+*.obj
+*.elf
+*.hex
+*.bin
+*.map
+*.lst
+*.a
+*.la
+*.lo
+*.lib
+*.exp
+
+# --- Debug ---
+*.d
+*.dep
+
+# --- Editor backup & temp files ---
+*~
+*.swp
+*.swo
+*.bak
+*.orig
+\#*\#
+.\#*
+
+# --- OS generated files ---
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# --- Vim ---
+*.un~
+Session.vim
+.netrwhist
+
+# --- Visual Studio Code (可选：如果想团队共享 .vscode 配置，删掉下面这行) ---
+# .vscode/
+
+# --- Eclipse / STM32CubeIDE / other Eclipse-based ---
+.metadata/
+.settings/
+.cproject
+.project
+
+# --- Keil MDK ---
+*.uvgui.*
+*.uvopt
+*.uvproj
+*.uvprojx
+JLinkLog.txt
+*.jlink
+
+# --- IAR ---
+Debug/
+Release/
+settings/
+*.ewd
+*.ewp
+*.eww
+*.dep
+
+# --- OpenOCD logs ---
+*.log
+openocd.log
+
+# --- Doxygen ---
+doc/html/
+doc/latex/

@@ -1,0 +1,19 @@
+{
+    "configurations": [
+        {
+            "name": "GD32",
+            "includePath": [
+                "${workspaceFolder}/src",
+                "${workspaceFolder}/lib/CMSIS/GD/GD32F30x/Include",
+                "${workspaceFolder}/lib/CMSIS",
+                "${workspaceFolder}/inc",
+                "${workspaceFolder}/lib/GD32F30x_standard_peripheral/Include"
+            ],
+            "defines": ["GD32F30X_CL", "USE_STDPERIPH_DRIVER"],
+            "compilerPath": "${env:ARM_GCC_PATH}/bin/arm-none-eabi-gcc.exe",
+            "cStandard": "c11",
+            "intelliSenseMode": "gcc-arm"
+        }
+    ],
+    "version": 4
+}
