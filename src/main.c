@@ -17,7 +17,7 @@ int main(void)
    circ_buf_produce(&(s.tx_ring),12);
    circ_buf_consume(&(s.tx_ring),10);
    int len = 20;
-   int a =  dma_serial_write(&s, test_pattern_1, len);
+   int a =  dma_serial_write(COM0, test_pattern_1, len);
    while(a!=len){
         //delay_1ms(100);
         a = a + dma_serial_write(&s, test_pattern_1+a, 20-a);

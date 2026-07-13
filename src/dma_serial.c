@@ -4,6 +4,17 @@
 
 static dma_serial_t *device[2];
 
+static uint32_t _com_to_device_id(uint32_t com)
+{   
+    uint32_t device_id = 0U;
+    if(com == COM0){
+        device_id = 0U;
+    }else if(com == COM1){
+        device_id = 1U;
+    }
+    return device_id;
+}
+
 static uint32_t _dma_rx_current_addr(dma_serial_t *s)
 {
     return 0;
@@ -15,12 +26,7 @@ static bool _dma_tx_is_idle(dma_serial_t *s){
 
 void dma_serial_init(dma_serial_t *s,uint32_t com){
     s->id = com;
-    if(com == COM0){
-        device[0] = s;
-    }
-    else if(com == COM1){
-        device[1] = s;
-    }
+    device[_com_to_device_id(com)] = s;
     /* 初始化 USART */
     gd_com_init(com);
     /* 初始化缓冲区 */
@@ -29,10 +35,13 @@ void dma_serial_init(dma_serial_t *s,uint32_t com){
     /* 初始化 USART 对应的 DMA */
     gd_com_dma_init(com);
     
+    /* 启动RX 缓冲区s->rx_buf_storage TX在需要传输时启动,目前不启动 */
+    dma_rx_start(s->id, s->rx_buf_storage, s->rx_ring.size);
 }
 
-uint32_t dma_serial_write(dma_serial_t *s, const uint8_t *data, uint32_t len)
+uint32_t dma_serial_write(uint32_t com, const uint8_t *data, uint32_t len)
 {
+    dma_serial_t *s = device[_com_to_device_id(com)];
     uint32_t space;
     uint32_t to_copy;
 
@@ -68,13 +77,7 @@ uint32_t dma_serial_write(dma_serial_t *s, const uint8_t *data, uint32_t len)
 
 void dma_serial_tx_irq_handler(uint32_t com){
     dma_tx_irq_clear(com);
-    dma_serial_t *s;
-    if(com == COM0){
-        s = device[0];
-    }
-    else if(com == COM1){
-        s = device[1];
-    }
+    dma_serial_t *s = device[_com_to_device_id(com)];
     circ_buf_consume(&s->tx_ring, s->tx_dma_remaining);
     if(circ_buf_count(&s->tx_ring)){
         uint32_t tail_idx = s->tx_ring.tail & (s->tx_ring.size - 1);
@@ -85,4 +88,8 @@ void dma_serial_tx_irq_handler(uint32_t com){
         s->tx_dma_state = DMA_IDLE;
         s->tx_dma_remaining = 0;
     }
+}
+
+void dma_serial_rx_ht_irq_handler(uint32_t com){
+
 }

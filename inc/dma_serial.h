@@ -34,7 +34,7 @@ typedef struct
     bool rx_tc_triggered;
 } dma_serial_t;
 void dma_serial_init(dma_serial_t *s,uint32_t com);
-uint32_t dma_serial_write(dma_serial_t *s, const uint8_t *data, uint32_t len);
+uint32_t dma_serial_write(uint32_t com, const uint8_t *data, uint32_t len);
 void dma_serial_tx_irq_handler(uint32_t com);
 
 #endif
