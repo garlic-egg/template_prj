@@ -34,6 +34,7 @@ INC_DIRS += -I$(LIB_DIR)/GD32F30x_standard_peripheral/Include
 # C 编译选项
 CFLAGS  = $(MCU) $(DEFINES) $(INC_DIRS)
 CFLAGS += -O0 -g -Wall -ffunction-sections -fdata-sections
+CFLAGS += -MMD -MP
 CFLAGS += -std=c11
 
 # 链接选项
@@ -85,3 +86,5 @@ clean:
 	rm -rf $(BUILD_DIR)
 
 .PHONY: all flash clean
+
+-include $(C_OBJS:.o=.d)

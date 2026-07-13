@@ -35,6 +35,8 @@ OF SUCH DAMAGE.
 #include "gd32f30x_it.h"
 //#include "main.h"
 #include "systick.h"
+#include "dma_serial.h"
+#include "gd32f307c.h"
 
 /*!
     \brief      this function handles NMI exception
@@ -138,4 +140,9 @@ void SysTick_Handler(void)
 {
     //led_spark();
     delay_decrement();
+}
+
+void DMA0_Channel3_IRQHandler(void)
+{   
+    dma_serial_tx_irq_handler(COM0);
 }
