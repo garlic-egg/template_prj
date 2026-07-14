@@ -16,14 +16,9 @@ static uint32_t _com_to_device_id(uint32_t com)
 }
 
 static void _dma_rx_update_head(dma_serial_t *s){
-    uint32_t current_addr = dma_rx_current_addr(s->id);
-    s->rx_ring.head = current_addr - (uint32_t)(s->rx_ring.buf);
+    s->rx_ring.head = (dma_rx_cnt(s->id) & (s->rx_ring.size - 1));
 }
 
-static uint32_t _dma_rx_current_addr(dma_serial_t *s)
-{
-    return 0;
-}
 
 static bool _dma_tx_is_idle(dma_serial_t *s){
     return true;
@@ -104,7 +99,7 @@ void dma_serial_rx_tc_irq_handler(uint32_t com){
     _dma_rx_update_head(s);  
 }
 
-uint32_t dma_serial_read(uint32_t com, uint32_t *buf, uint32_t max_len){
+uint32_t dma_serial_read(uint32_t com, uint8_t *buf, uint32_t max_len){
     dma_serial_t *s = device[_com_to_device_id(com)];
     uint32_t available = circ_buf_count(&s->rx_ring);
 

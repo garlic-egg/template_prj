@@ -8,7 +8,7 @@
 
 /* 缓冲区大小必须为2的幂 */
 #define TX_BUF_SIZE 16
-#define RX_BUF_SIZE 1024
+#define RX_BUF_SIZE 8
 
 typedef enum {
     DMA_IDLE,
@@ -38,6 +38,6 @@ uint32_t dma_serial_write(uint32_t com, const uint8_t *data, uint32_t len);
 void dma_serial_tx_irq_handler(uint32_t com);
 void dma_serial_rx_ht_irq_handler(uint32_t com);
 void dma_serial_rx_tc_irq_handler(uint32_t com);
-uint32_t dma_serial_read(uint32_t com, uint32_t *buf, uint32_t max_len);
+uint32_t dma_serial_read(uint32_t com, uint8_t *buf, uint32_t max_len);
 
 #endif

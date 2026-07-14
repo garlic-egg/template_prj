@@ -39,5 +39,5 @@ void gd_com_dma_init(uint32_t com);
 void dma_tx_start(uint32_t com,const uint8_t *src, uint32_t len);
 void dma_rx_circ_start(uint32_t com, const uint8_t *src, uint32_t len);
 void dma_tx_irq_clear(uint32_t com);
-uint32_t dma_rx_current_addr(uint32_t com);
+uint32_t dma_rx_cnt(uint32_t com);
 #endif
