@@ -15,6 +15,11 @@ static uint32_t _com_to_device_id(uint32_t com)
     return device_id;
 }
 
+static void _dma_rx_update_head(dma_serial_t *s){
+    uint32_t current_addr = dma_rx_current_addr(s->id);
+    s->rx_ring.head = current_addr - (uint32_t)(s->rx_ring.buf);
+}
+
 static uint32_t _dma_rx_current_addr(dma_serial_t *s)
 {
     return 0;
@@ -36,7 +41,7 @@ void dma_serial_init(dma_serial_t *s,uint32_t com){
     gd_com_dma_init(com);
     
     /* 启动RX 缓冲区s->rx_buf_storage TX在需要传输时启动,目前不启动 */
-    dma_rx_start(s->id, s->rx_buf_storage, s->rx_ring.size);
+    dma_rx_circ_start(s->id, s->rx_buf_storage, s->rx_ring.size);
 }
 
 uint32_t dma_serial_write(uint32_t com, const uint8_t *data, uint32_t len)
@@ -76,7 +81,6 @@ uint32_t dma_serial_write(uint32_t com, const uint8_t *data, uint32_t len)
 }
 
 void dma_serial_tx_irq_handler(uint32_t com){
-    dma_tx_irq_clear(com);
     dma_serial_t *s = device[_com_to_device_id(com)];
     circ_buf_consume(&s->tx_ring, s->tx_dma_remaining);
     if(circ_buf_count(&s->tx_ring)){
@@ -91,5 +95,34 @@ void dma_serial_tx_irq_handler(uint32_t com){
 }
 
 void dma_serial_rx_ht_irq_handler(uint32_t com){
+    dma_serial_t *s = device[_com_to_device_id(com)];
+    _dma_rx_update_head(s);
+}
 
+void dma_serial_rx_tc_irq_handler(uint32_t com){
+    dma_serial_t *s = device[_com_to_device_id(com)];
+    _dma_rx_update_head(s);  
+}
+
+uint32_t dma_serial_read(uint32_t com, uint32_t *buf, uint32_t max_len){
+    dma_serial_t *s = device[_com_to_device_id(com)];
+    uint32_t available = circ_buf_count(&s->rx_ring);
+
+    if(available == 0){
+        return 0;
+    }
+
+    uint32_t to_copy = (max_len < available) ? max_len :available;
+
+    uint32_t tail_idx = s->rx_ring.tail & (s->rx_ring.size - 1);
+    uint32_t first_chunk = circ_buf_count_to_end(&s->rx_ring);
+
+    if(to_copy <= first_chunk){
+        memcpy(buf, s->rx_ring.buf+tail_idx, to_copy);
+    }else{
+        memcpy(buf, s->rx_ring.buf+tail_idx, first_chunk);
+        memcpy(buf+first_chunk, s->rx_ring.buf, to_copy - first_chunk);
+    }
+    circ_buf_consume(&s->rx_ring, to_copy);
+    return to_copy;
 }

@@ -144,5 +144,19 @@ void SysTick_Handler(void)
 
 void DMA0_Channel3_IRQHandler(void)
 {   
+    dma_interrupt_flag_clear(DMA0,DMA_CH3,DMA_INT_FLAG_FTF);
     dma_serial_tx_irq_handler(COM0);
+}
+
+void DMA0_Channel4_IRQHandler(void)
+{
+    if(SET == dma_interrupt_flag_get(DMA0,DMA_CH4,DMA_INT_FLAG_FTF)){
+        dma_interrupt_flag_clear(DMA0,DMA_CH4,DMA_INT_FLAG_FTF);
+        dma_serial_rx_tc_irq_handler(COM0);
+    }
+
+    if(SET == dma_interrupt_flag_get(DMA0,DMA_CH4,DMA_INT_FLAG_HTF)){
+        dma_interrupt_flag_clear(DMA0,DMA_CH4,DMA_INT_FLAG_HTF);
+        dma_serial_rx_ht_irq_handler(COM0);
+    }
 }

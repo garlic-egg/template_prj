@@ -108,7 +108,7 @@ void dma_tx_start(uint32_t com,const uint8_t *src, uint32_t len){
     usart_dma_transmit_config(com,USART_TRANSMIT_DMA_ENABLE);
 }
 
-void dma_rx_start(uint32_t com, const uint8_t *src, uint32_t len){
+void dma_rx_circ_start(uint32_t com, const uint8_t *src, uint32_t len){
     uint32_t com_id = _com_to_comid(com);
     dma_channel_disable(COM_DMA[com_id], COM_DMA_RX_CH[com_id]);
     DMA_CHMADDR(COM_DMA[com_id], COM_DMA_RX_CH[com_id]) = (uint32_t)src;
@@ -121,4 +121,9 @@ void dma_rx_start(uint32_t com, const uint8_t *src, uint32_t len){
 void dma_tx_irq_clear(uint32_t com){
     uint32_t com_id = _com_to_comid(com);
     dma_interrupt_flag_clear(COM_DMA[com_id], COM_DMA_TX_CH[com_id], DMA_INT_FTF);
+}
+
+uint32_t dma_rx_current_addr(uint32_t com){
+    uint32_t com_id = _com_to_comid(com);
+    return DMA_CHMADDR(COM_DMA[com_id], COM_DMA_RX_CH[com_id]);
 }
