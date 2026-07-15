@@ -142,6 +142,13 @@ void SysTick_Handler(void)
     delay_decrement();
 }
 
+void USART0_IRQHandler(void){
+    if(SET == usart_interrupt_flag_get(USART0,USART_INT_FLAG_IDLE)){
+        usart_interrupt_flag_clear(USART0, USART_INT_FLAG_IDLE);
+        dma_serial_rx_idle_irq_handler(COM0);
+    }
+}
+
 void DMA0_Channel3_IRQHandler(void)
 {   
     dma_interrupt_flag_clear(DMA0,DMA_CH3,DMA_INT_FLAG_FTF);

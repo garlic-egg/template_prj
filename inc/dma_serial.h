@@ -36,6 +36,7 @@ typedef struct
 void dma_serial_init(dma_serial_t *s,uint32_t com);
 uint32_t dma_serial_write(uint32_t com, const uint8_t *data, uint32_t len);
 void dma_serial_tx_irq_handler(uint32_t com);
+void dma_serial_rx_idle_irq_handler(uint32_t com);
 void dma_serial_rx_ht_irq_handler(uint32_t com);
 void dma_serial_rx_tc_irq_handler(uint32_t com);
 uint32_t dma_serial_read(uint32_t com, uint8_t *buf, uint32_t max_len);

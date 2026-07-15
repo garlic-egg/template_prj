@@ -52,9 +52,9 @@ void gd_com_init(uint32_t com)
 
 void gd_com_idle_irq_enable(uint32_t com){
     uint32_t com_id = _com_to_comid(com);
-    usart_interrupt_enable(com_id, USART_INT_IDLE);
-    NVIC_SetPriority(COM0_DMA_RX_IRQn,0x01U);
-    NVIC_EnableIRQ(COM0_DMA_RX_IRQn);
+    usart_interrupt_enable(com, USART_INT_IDLE);
+    NVIC_SetPriority(COM_DMA_RX_IRQn[com_id],0x01U);
+    NVIC_EnableIRQ(COM_DMA_RX_IRQn[com_id]);
 }
 
 /* USART DMA初始化 

@@ -16,12 +16,7 @@ static uint32_t _com_to_device_id(uint32_t com)
 }
 
 static void _dma_rx_update_head(dma_serial_t *s){
-    s->rx_ring.head = (dma_rx_cnt(s->id) & (s->rx_ring.size - 1));
-}
-
-
-static bool _dma_tx_is_idle(dma_serial_t *s){
-    return true;
+    s->rx_ring.head = s->rx_ring.size - dma_rx_cnt(s->id);
 }
 
 void dma_serial_init(dma_serial_t *s,uint32_t com){
@@ -29,6 +24,7 @@ void dma_serial_init(dma_serial_t *s,uint32_t com){
     device[_com_to_device_id(com)] = s;
     /* 初始化 USART */
     gd_com_init(com);
+    gd_com_idle_irq_enable(com);
     /* 初始化缓冲区 */
     circ_buf_init(&s->tx_ring, s->tx_buf_storage, TX_BUF_SIZE);//TX 缓冲区
     circ_buf_init(&s->rx_ring, s->rx_buf_storage, RX_BUF_SIZE);//RX 缓冲区
@@ -68,9 +64,10 @@ uint32_t dma_serial_write(uint32_t com, const uint8_t *data, uint32_t len)
         uint32_t tail_idx = s->tx_ring.tail & (s->tx_ring.size - 1);
         uint32_t chunk = circ_buf_count_to_end(&s->tx_ring);
 
-        dma_tx_start(s->id, s->tx_ring.buf + tail_idx, chunk);
         s->tx_dma_state = DMA_BUSY;
         s->tx_dma_remaining = chunk;
+        dma_tx_start(s->id, s->tx_ring.buf + tail_idx, chunk);
+        
     }
     return to_copy;
 }
@@ -97,6 +94,11 @@ void dma_serial_rx_ht_irq_handler(uint32_t com){
 void dma_serial_rx_tc_irq_handler(uint32_t com){
     dma_serial_t *s = device[_com_to_device_id(com)];
     _dma_rx_update_head(s);  
+}
+
+void dma_serial_rx_idle_irq_handler(uint32_t com){
+    dma_serial_t *s = device[_com_to_device_id(com)];
+    _dma_rx_update_head(s); 
 }
 
 uint32_t dma_serial_read(uint32_t com, uint8_t *buf, uint32_t max_len){
