@@ -7,6 +7,7 @@ static uint32_t COM_RX_PIN[COMn] = {COM0_RX_PIN, COM1_RX_PIN};
 static uint32_t COM_GPIO_PORT[COMn] = {COM0_GPIO_PORT, COM1_GPIO_PORT};
 static rcu_periph_enum COM_GPIO_CLK[COMn] = {COM0_GPIO_CLK, COM1_GPIO_CLK};
 static uint32_t COM_DATA_ADDR[COMn] = {COM0_DATA_ADDR, COM1_DATA_ADDR};
+static IRQn_Type COM_RX_IRQn = {COM0_DMA_RX_IRQn, COM1_DMA_RX_IRQn};
 static uint32_t COM_DMA[COMn] = {COM0_DMA, COM1_DMA};
 static uint32_t COM_DMA_CLK[COMn] = {COM0_DMA_CLK, COM1_DMA_CLK};
 static uint32_t COM_DMA_TX_CH[COMn] = {COM0_DMA_TX_CH, COM1_DMA_TX_CH};
@@ -47,6 +48,13 @@ void gd_com_init(uint32_t com)
     usart_receive_config(com, USART_RECEIVE_ENABLE);
     usart_transmit_config(com, USART_TRANSMIT_ENABLE);
     usart_enable(com);
+}
+
+void gd_com_idle_irq_enable(uint32_t com){
+    uint32_t com_id = _com_to_comid(com);
+    usart_interrupt_enable(com_id, USART_INT_IDLE);
+    NVIC_SetPriority(COM0_DMA_RX_IRQn,0x01U);
+    NVIC_EnableIRQ(COM0_DMA_RX_IRQn);
 }
 
 /* USART DMA初始化 

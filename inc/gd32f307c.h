@@ -11,6 +11,7 @@
 #define COM0_RX_PIN                 GPIO_PIN_10
 #define COM0_GPIO_PORT              GPIOA
 #define COM0_GPIO_CLK               RCU_GPIOA
+#define COM0_RX_IRQn                USART0_IRQn
 #define COM0_DATA_ADDR              ((uint32_t)0x40013804)
 #define COM0_DMA                    DMA0
 #define COM0_DMA_CLK                RCU_DMA0
@@ -25,6 +26,7 @@
 #define COM1_RX_PIN                 GPIO_PIN_3
 #define COM1_GPIO_PORT              GPIOA
 #define COM1_GPIO_CLK               RCU_GPIOA
+#define COM1_RX_IRQn                USART1_IRQn
 #define COM1_DATA_ADDR              ((uint32_t)0x40004404)
 #define COM1_DMA                    DMA0
 #define COM1_DMA_CLK                RCU_DMA0
@@ -36,6 +38,7 @@
 
 void gd_com_init(uint32_t com);
 void gd_com_dma_init(uint32_t com);
+void gd_com_idle_irq_enable(uint32_t com);
 void dma_tx_start(uint32_t com,const uint8_t *src, uint32_t len);
 void dma_rx_circ_start(uint32_t com, const uint8_t *src, uint32_t len);
 void dma_tx_irq_clear(uint32_t com);
