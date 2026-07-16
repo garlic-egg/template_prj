@@ -24,14 +24,14 @@ int main(void)
    //    a = a + dma_serial_write(&s, test_pattern_1+a, 20-a);
    //}
     uint8_t *rx_adr = test_pattern_2;
-    uint32_t rx_len = 2;
+    uint32_t rx_len = 1;
     uint32_t actual_rx_len = 0;
     while(1){
         while(actual_rx_len != rx_len){
             actual_rx_len +=  dma_serial_read(COM0, test_pattern_2 + actual_rx_len, rx_len - actual_rx_len);
         }
         actual_rx_len = 0;
-        dma_serial_write(COM0, test_pattern_2, 2);
+        dma_serial_write(COM0, test_pattern_2, 1);
     }
     
    return 0;
